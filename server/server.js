@@ -62,8 +62,8 @@ async function suggestAction(text) {
     questions: { action: QUESTION },
   });
 
-  const answer = result.answers?.action;
-  if (answer?.type !== 'choice' || answer.choice === 'none') {
+  const answer = result.answers.action;
+  if (answer.choice === 'none') {
     return null;
   }
   // For a choice, the confidence is the probability of the option it picked.
