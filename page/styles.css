@@ -1,0 +1,262 @@
+:root {
+  color-scheme: light dark;
+  --page: #f6f7f9;
+  --surface: #ffffff;
+  --text: #1f2328;
+  --muted: #59636e;
+  --border: #d1d9e0;
+  --accent: #0b57d0;
+  --on-accent: #ffffff;
+  --shadow: 0 6px 20px rgb(31 35 40 / 18%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0d1117;
+    --surface: #161b22;
+    --text: #e6edf3;
+    --muted: #9198a1;
+    --border: #3d444d;
+    --accent: #a8c7fa;
+    --on-accent: #062e6f;
+    --shadow: 0 6px 20px rgb(1 4 9 / 60%);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* The bar and the suggestion set their own display, so hidden has to win. */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  padding: 24px 16px 96px;
+  background: var(--page);
+  color: var(--text);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+.task {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+h2 {
+  margin: 32px 0 12px;
+  font-size: 1rem;
+}
+
+.hint,
+.empty {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+.comments,
+.created {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comment {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.comment:first-child {
+  border-radius: 12px 12px 0 0;
+}
+
+.comment:last-child {
+  border-radius: 0 0 12px 12px;
+}
+
+.comment + .comment {
+  border-top: 0;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--page);
+  border: 1px solid var(--border);
+  font-weight: 600;
+}
+
+.meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+}
+
+.meta time {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.body {
+  margin: 2px 0 0;
+  /* A reply can have more than one line, for example after a quote. */
+  white-space: pre-wrap;
+}
+
+button,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+button:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.more {
+  min-height: 28px;
+  margin-left: auto;
+  padding: 0 8px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.more:hover {
+  border-color: var(--border);
+}
+
+/* Fingers need a bigger target than a mouse pointer. */
+@media (pointer: coarse) {
+  button,
+  .more {
+    min-height: 44px;
+  }
+}
+
+.reply {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.reply label {
+  font-weight: 600;
+}
+
+.reply textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  resize: vertical;
+}
+
+.reply button {
+  justify-self: start;
+}
+
+.created li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.bar {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.bar button {
+  border-color: transparent;
+  white-space: nowrap;
+}
+
+.bar button:hover {
+  border-color: var(--border);
+}
+
+.suggested {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  animation: arrive 150ms ease-out;
+}
+
+/* A small mark that sets the suggestion apart from the fixed action. */
+.suggested::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  clip-path: polygon(
+    50% 0%,
+    62% 38%,
+    100% 50%,
+    62% 62%,
+    50% 100%,
+    38% 62%,
+    0% 50%,
+    38% 38%
+  );
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .suggested {
+    animation: none;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

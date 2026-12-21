@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Suggest actions for selected text with a decision model</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="task">
+      <header class="task-header">
+        <h1>Redesign the pricing page</h1>
+        <p class="hint">
+          Select text in a comment to see what you can do with it. Each comment also
+          has an <b>Actions</b> button. The text you select goes to a server, where
+          a Gemini model picks the action to suggest.
+        </p>
+      </header>
+
+      <section aria-labelledby="comments-title">
+        <h2 id="comments-title">Comments</h2>
+        <ol class="comments" id="comments"></ol>
+      </section>
+
+      <form class="reply" id="reply">
+        <label for="reply-text">Reply</label>
+        <textarea id="reply-text" rows="3"></textarea>
+        <button type="submit">Comment</button>
+      </form>
+
+      <section aria-labelledby="created-title">
+        <h2 id="created-title">Created from comments</h2>
+        <ul class="created" id="created"></ul>
+        <p class="empty" id="created-empty">Nothing yet.</p>
+      </section>
+    </main>
+
+    <!-- The bar that shows next to the selected text. -->
+    <div
+      class="bar"
+      id="bar"
+      role="toolbar"
+      aria-label="Actions for the selected text"
+      hidden
+    >
+      <button type="button" id="quote">Quote</button>
+      <!-- The arrow keys reach this button, so Tab only stops at the first one. -->
+      <button
+        type="button"
+        class="suggested"
+        id="suggested"
+        tabindex="-1"
+        title="Suggested for the selected text"
+        aria-describedby="suggested-note"
+        hidden
+      ></button>
+    </div>
+    <span id="suggested-note" hidden>Suggested for the selected text</span>
+
+    <!-- Tells screen reader users when a suggestion arrives. -->
+    <p class="visually-hidden" id="status" role="status"></p>
+
+    <script src="app.js"></script>
+  </body>
+</html>
