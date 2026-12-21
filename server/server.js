@@ -1,5 +1,5 @@
 // The demo's server. It serves the page, keeps the Gemini API key and asks
-// the decision model which action fits the text a person selected.
+// the decision model which action fits the text a person selected
 //
 // Run it with: npm start
 
@@ -7,33 +7,33 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { GoogleGenAI } from '@google/genai';
 
-// The key lives in the .env file. It can also come from the environment.
+// The key lives in the .env file. It can also come from the environment
 try {
   process.loadEnvFile();
 } catch {
-  // There is no .env file.
+  // There is no .env file
 }
 if (!process.env.GEMINI_API_KEY) {
   console.error('There is no API key. Copy .env.example to .env and paste your key in it.');
   process.exit(1);
 }
 
-// The client reads the key from the GEMINI_API_KEY environment variable.
+// The client reads the key from the GEMINI_API_KEY environment variable
 const ai = new GoogleGenAI({ apiVersion: 'v1beta' });
 
 const MODEL = 'gemini-decision-2';
 
-// A wrong suggestion costs a glance at an extra button.
-// A missed one costs nothing.
-// That makes half enough here. Check it again with your own selections.
+// A wrong suggestion costs a glance at an extra button
+// A missed one costs nothing
+// That makes half enough here. Check it again with your own selections
 const THRESHOLD = 0.5;
 
-// The API bills by the length of the input.
-// A long selection rarely needs one action anyway.
+// The API bills by the length of the input
+// A long selection rarely needs one action anyway
 const MAX_LENGTH = 500;
 
-// The model reads each option's key and its description.
-// It never sees the question's own key, which is "action" below.
+// The model reads each option's key and its description
+// It never sees the question's own key, which is "action" below
 const QUESTION = {
   type: 'choice',
   instructions:
@@ -49,15 +49,15 @@ const QUESTION = {
 };
 
 /**
- * Asks the model which action fits a selection.
+ * Asks the model which action fits a selection
  *
- * @param {string} text The text the person selected.
- * @return {Promise<string|null>} The action to suggest, or null for none.
+ * @param {string} text The text the person selected
+ * @return {Promise<string|null>} The action to suggest, or null for none
  */
 async function suggestAction(text) {
   const result = await ai.decisions.create({
     model: MODEL,
-    // The instructions name this field.
+    // The question's instructions mention selected_text, so we send the text in that field
     input: JSON.stringify({ selected_text: text }),
     questions: { action: QUESTION },
   });
@@ -66,16 +66,16 @@ async function suggestAction(text) {
   if (answer.choice === 'none') {
     return null;
   }
-  // For a choice, the confidence is the probability of the option it picked.
+  // For a choice, the confidence is the probability of the option it picked
   return answer.confidence >= THRESHOLD ? answer.choice : null;
 }
 
 const port = Number(process.env.PORT ?? 8080);
 
-// The origins of the pages that may call this server. Its own page is the only one.
+// The origins of the pages that may call this server. Its own page is the only one
 const ALLOWED_ORIGINS = [`http://localhost:${port}`, `http://127.0.0.1:${port}`];
 
-// Each address gets this many requests per minute.
+// Each address gets this many requests per minute
 const REQUESTS_PER_MINUTE = 30;
 const recentRequests = new Map();
 
@@ -89,7 +89,7 @@ function isRateLimited(address) {
   return recent.length > REQUESTS_PER_MINUTE;
 }
 
-// Forgets the addresses that have been quiet for a minute.
+// Forgets the addresses that have been quiet for a minute
 setInterval(() => {
   const now = Date.now();
   for (const [address, times] of recentRequests) {
@@ -99,7 +99,7 @@ setInterval(() => {
   }
 }, 60_000).unref();
 
-// The files of the page, by the path the browser asks for.
+// The files of the page, by the path the browser asks for
 const PAGE_FOLDER = new URL('../page/', import.meta.url);
 const PAGE_FILES = {
   '/': { name: 'index.html', type: 'text/html; charset=utf-8' },
@@ -124,14 +124,14 @@ async function readJson(request) {
     }
     return JSON.parse(body);
   } catch {
-    // The body was not JSON, or the browser went away before it arrived.
+    // The body was not JSON, or the browser went away before it arrived
     return null;
   }
 }
 
 function send(response, status, data) {
-  // A new selection cancels the request for the old one.
-  // Nobody is listening for this answer then.
+  // A new selection cancels the request for the old one
+  // Nobody is listening for this answer then
   if (response.destroyed) {
     return;
   }
@@ -153,7 +153,7 @@ async function handle(request, response) {
   if (request.method !== 'POST') {
     return send(response, 405, { error: 'Use POST' });
   }
-  // A page on another site must not spend your calls to the model.
+  // A page on another site must not spend your calls to the model
   if (origin !== undefined && !ALLOWED_ORIGINS.includes(origin)) {
     return send(response, 403, { error: 'This page is not allowed' });
   }
@@ -170,14 +170,14 @@ async function handle(request, response) {
   try {
     send(response, 200, { action: await suggestAction(text) });
   } catch (error) {
-    // The page keeps Quote alone when the model can't answer.
+    // The page keeps Quote alone when the model can't answer
     console.error(error);
     send(response, 502, { error: 'The model did not answer' });
   }
 }
 
 const server = createServer((request, response) => {
-  // One request that breaks must not stop the server for everyone else.
+  // One request that breaks must not stop the server for everyone else
   handle(request, response).catch((error) => {
     console.error(error);
     response.destroy();

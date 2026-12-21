@@ -1,15 +1,15 @@
-// The server keeps the API key and asks the model. It serves this page too.
+// The server keeps the API key and asks the model. It serves this page too
 const ENDPOINT = '/suggest';
 
-// What each answer from the server becomes on the page.
+// What each answer from the server becomes on the page
 const ACTIONS = {
   create_task: { label: 'Create task', created: 'Task' },
   save_in_calendar: { label: 'Save in calendar', created: 'Calendar event' },
   set_reminder: { label: 'Set reminder', created: 'Reminder' },
 };
 
-// Everything the page shows comes from this object.
-// The handlers only change it, and render() draws it.
+// Everything the page shows comes from this object
+// The handlers only change it, and render() draws it
 let state = {
   comments: [
     {
@@ -47,15 +47,15 @@ let state = {
         'to plan the next release.',
     },
   ],
-  // The text selected inside one comment, and where it ends on the page.
+  // The text selected inside one comment, and where it ends on the page
   selection: null,
-  // The action the model picked for that text. Null means Quote alone.
+  // The action the model picked for that text. Null means Quote alone
   suggestion: null,
-  // What the person made with a suggested action.
+  // What the person made with a suggested action
   created: [],
-  // The text in the reply box.
+  // The text in the reply box
   reply: '',
-  // What a screen reader hears when something changes.
+  // What a screen reader hears when something changes
   announcement: '',
 };
 
@@ -123,8 +123,8 @@ function createdElement(item) {
 
 const finePointer = window.matchMedia('(pointer: fine)');
 
-// The widest the bar gets, measured once with every label.
-// Keeping that much room means Quote never moves when a suggestion arrives.
+// The widest the bar gets, measured once with every label
+// Keeping that much room means Quote never moves when a suggestion arrives
 let widestBar = 0;
 
 function measureBar() {
@@ -137,7 +137,7 @@ function measureBar() {
 }
 
 // The comments are drawn again only when the list changes,
-// because new elements would lose the selection inside them.
+// because new elements would lose the selection inside them
 let drawnComments = null;
 
 function render() {
@@ -155,8 +155,8 @@ function render() {
   elements.suggested.textContent = action?.label ?? '';
 
   if (selection !== null) {
-    // With a mouse the bar goes over the selection, like in a text editor.
-    // On a phone it goes under, because the phone's own menu shows over it.
+    // With a mouse the bar goes over the selection, like in a text editor
+    // On a phone it goes under, because the phone's own menu shows over it
     const over = selection.top - elements.bar.offsetHeight - 8;
     const fits = finePointer.matches && over >= window.scrollY;
     const width = document.documentElement.clientWidth;
@@ -168,7 +168,7 @@ function render() {
 
   elements.created.replaceChildren(...state.created.map(createdElement));
   elements.createdEmpty.hidden = state.created.length > 0;
-  // Writing the same text again could make a screen reader repeat it.
+  // Writing the same text again could make a screen reader repeat it
   if (elements.status.textContent !== state.announcement) {
     elements.status.textContent = state.announcement;
   }
@@ -183,12 +183,12 @@ function commentBody(node) {
   return parent?.closest?.('.body') ?? null;
 }
 
-// Line breaks and runs of spaces count as one space.
+// Line breaks and runs of spaces count as one space
 function oneLine(text) {
   return text.replace(/\s+/g, ' ').trim();
 }
 
-// Returns the selection when it sits whole inside one comment, or null.
+// Returns the selection when it sits whole inside one comment, or null
 function readSelection() {
   const selection = document.getSelection();
   const text = selection.toString().trim();
@@ -201,11 +201,11 @@ function readSelection() {
   if (body === null) {
     return null;
   }
-  // A triple click can end the selection at the start of the next element.
+  // A triple click can end the selection at the start of the next element
   if (!body.contains(range.endContainer)) {
     range.setEnd(body, body.childNodes.length);
   }
-  // More text than the comment holds means the selection covers more than it.
+  // More text than the comment holds means the selection covers more than it
   if (oneLine(range.toString()) !== oneLine(text)) {
     return null;
   }
@@ -219,12 +219,12 @@ function readSelection() {
   };
 }
 
-// The answers the server already gave, so the same text is asked once.
+// The answers the server already gave, so the same text is asked once
 const answers = new Map();
 let request = null;
 
 async function askModel(text) {
-  // A newer selection replaces the request for the older one.
+  // A newer selection replaces the request for the older one
   request?.abort();
 
   if (answers.has(text)) {
@@ -247,7 +247,7 @@ async function askModel(text) {
     answers.set(text, action);
     showSuggestion(text, action);
   } catch (error) {
-    // Without an answer, the bar keeps Quote alone.
+    // Without an answer, the bar keeps Quote alone
     if (error.name !== 'AbortError') {
       console.error(error);
     }
@@ -255,7 +255,7 @@ async function askModel(text) {
 }
 
 function showSuggestion(text, action) {
-  // The person may have selected something else while the model answered.
+  // The person may have selected something else while the model answered
   if (state.selection?.text !== text || !Object.hasOwn(ACTIONS, action ?? '')) {
     return;
   }
@@ -267,20 +267,20 @@ function showSuggestion(text, action) {
 
 let settleTimer = null;
 let pressingBar = false;
-// The Actions button that opened the bar, which gets the focus back.
+// The Actions button that opened the bar, which gets the focus back
 let opener = null;
 
 function selectionSettled() {
   clearTimeout(settleTimer);
 
-  // Pressing or focusing the bar is not a new selection.
+  // Pressing or focusing the bar is not a new selection
   if (pressingBar || elements.bar.contains(document.activeElement)) {
     return;
   }
 
   const selection = readSelection();
   if (selection?.text === state.selection?.text) {
-    // The same text can move, for example when the window changes size.
+    // The same text can move, for example when the window changes size
     if (selection !== null) {
       setState({ selection });
     }
@@ -301,7 +301,7 @@ function closeBar(changes = {}) {
   setState({ selection: null, suggestion: null, ...changes });
 }
 
-// A selection changes many times while someone drags, so wait until it stops.
+// A selection changes many times while someone drags, so wait until it stops
 document.addEventListener('selectionchange', () => {
   clearTimeout(settleTimer);
   settleTimer = setTimeout(selectionSettled, 250);
@@ -309,7 +309,7 @@ document.addEventListener('selectionchange', () => {
 
 document.addEventListener('pointerdown', (event) => {
   pressingBar = elements.bar.contains(event.target);
-  // A press anywhere else starts something new, so the old bar goes away.
+  // A press anywhere else starts something new, so the old bar goes away
   if (!pressingBar && state.selection !== null) {
     request?.abort();
     setState({ selection: null, suggestion: null, announcement: '' });
@@ -318,7 +318,7 @@ document.addEventListener('pointerdown', (event) => {
 
 document.addEventListener('pointerup', () => {
   pressingBar = false;
-  // With a mouse, the selection is final when the button goes up.
+  // With a mouse, the selection is final when the button goes up
   setTimeout(selectionSettled);
 });
 
@@ -336,14 +336,14 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
-// Keeps the text selected while someone clicks a button in the bar.
+// Keeps the text selected while someone clicks a button in the bar
 elements.bar.addEventListener('mousedown', (event) => event.preventDefault());
 
-// In a toolbar, the arrow keys move between the buttons and Tab leaves it.
+// In a toolbar, the arrow keys move between the buttons and Tab leaves it
 elements.bar.addEventListener('keydown', (event) => {
   if (event.key === 'Tab') {
     // The focus goes back to the button that opened the bar,
-    // and the browser moves on from there.
+    // and the browser moves on from there
     closeBar({ announcement: '' });
     opener?.focus();
     opener = null;
@@ -378,7 +378,7 @@ elements.suggested.addEventListener('click', () => {
   opener = null;
 });
 
-// The Actions button selects the whole comment, for people who don't drag.
+// The Actions button selects the whole comment, for people who don't drag
 elements.comments.addEventListener('click', (event) => {
   const button = event.target.closest('[data-actions-for]');
   if (button === null) {

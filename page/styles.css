@@ -27,7 +27,7 @@
   box-sizing: border-box;
 }
 
-/* The bar and the suggestion set their own display, so hidden has to win. */
+/* The bar and the suggestion set their own display, so hidden has to win */
 [hidden] {
   display: none !important;
 }
@@ -115,7 +115,7 @@ h2 {
 
 .body {
   margin: 2px 0 0;
-  /* A reply can have more than one line, for example after a quote. */
+  /* A reply can have more than one line, for example after a quote */
   white-space: pre-wrap;
 }
 
@@ -154,7 +154,7 @@ textarea:focus-visible {
   border-color: var(--border);
 }
 
-/* Fingers need a bigger target than a mouse pointer. */
+/* Fingers need a bigger target than a mouse pointer */
 @media (pointer: coarse) {
   button,
   .more {
@@ -221,7 +221,7 @@ textarea:focus-visible {
   animation: arrive 150ms ease-out;
 }
 
-/* A small mark that sets the suggestion apart from the fixed action. */
+/* A small mark that sets the suggestion apart from the fixed action */
 .suggested::before {
   content: '';
   width: 14px;
