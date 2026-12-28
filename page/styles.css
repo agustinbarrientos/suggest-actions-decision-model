@@ -194,39 +194,58 @@ textarea:focus-visible {
   position: absolute;
   z-index: 1;
   display: flex;
-  gap: 4px;
-  padding: 4px;
+  gap: 8px;
+  /* The first button lines up with the selected text */
+  margin-left: -7px;
+  padding: 6px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--surface);
   box-shadow: var(--shadow);
 }
 
+/* With plain text, Quote would look like a label for the button next to it */
 .bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   border-color: transparent;
+  background: color-mix(in srgb, var(--text) 8%, var(--surface));
+  font-weight: 500;
   white-space: nowrap;
 }
 
 .bar button:hover {
-  border-color: var(--border);
+  background: color-mix(in srgb, var(--text) 14%, var(--surface));
 }
 
-.suggested {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+.bar button::before {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+}
+
+/* Two quotation marks */
+#quote::before {
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M1 3h5v4.6L4 12H1.8L3.4 8H1zM8 3h5v4.6L11 12H8.8L10.4 8H8z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.bar .suggested {
   background: var(--accent);
   color: var(--on-accent);
   font-weight: 600;
   animation: arrive 150ms ease-out;
 }
 
-/* A small mark that sets the suggestion apart from the fixed action */
+.bar .suggested:hover {
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+}
+
+/* A star sets the suggestion apart from the fixed action */
 .suggested::before {
-  content: '';
-  width: 14px;
-  height: 14px;
-  background: currentColor;
   clip-path: polygon(
     50% 0%,
     62% 38%,
@@ -247,7 +266,7 @@ textarea:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .suggested {
+  .bar .suggested {
     animation: none;
   }
 }
