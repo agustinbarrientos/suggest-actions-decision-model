@@ -26,7 +26,7 @@ Then open http://localhost:8080 and select text in a comment.
 If you're offline and your browser has a decision model, the page asks that model.
 For now, that's Chrome on desktop with `chrome://flags/#decisions-api` turned on.
 
-1. Select text in a comment, and click the action that the bar suggests. The first time, Chrome downloads the model in the background. It's about 210 MB.
+1. Select text in a comment, and click the action that the bar suggests. The first time, Chrome downloads the model in the background. It's about 160 MB.
 2. Wait until `await DecisionModel.availability()` says `available` in the console.
 3. Choose Offline in the Network panel of DevTools, and select text in another comment.
 
