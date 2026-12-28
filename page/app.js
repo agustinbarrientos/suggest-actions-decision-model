@@ -433,7 +433,7 @@ elements.quote.addEventListener('click', () => {
 });
 
 elements.suggested.addEventListener('click', () => {
-  // They use these actions, so have them ready for when they're offline
+  // The user clicks the suggestions, so make them work offline too
   downloadLocalModel().catch(console.warn);
 
   const item = { action: state.suggestion, text: state.selection.text };
