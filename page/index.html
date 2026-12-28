@@ -13,7 +13,8 @@
         <p class="hint">
           Select text in a comment to see what you can do with it. Each comment also
           has an <b>Actions</b> button. The text you select goes to a server, where
-          a Gemini model picks the action to suggest.
+          a Gemini model picks the action to suggest. If you're offline, the model
+          in your browser picks it, if it has one.
         </p>
       </header>
 
@@ -60,6 +61,6 @@
     <!-- Tells screen reader users when a suggestion arrives -->
     <p class="visually-hidden" id="status" role="status"></p>
 
-    <script src="app.js"></script>
+    <script type="module" src="app.js"></script>
   </body>
 </html>

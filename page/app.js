@@ -1,3 +1,5 @@
+import { QUESTION } from './question.js';
+
 // The server keeps the API key and asks the model. It serves this page too
 const ENDPOINT = '/suggest';
 
@@ -234,17 +236,7 @@ async function askModel(text) {
 
   request = new AbortController();
   try {
-    const response = await fetch(ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text }),
-      signal: request.signal,
-    });
-    if (!response.ok) {
-      throw new Error(`The server answered ${response.status}`);
-    }
-    const { action } = await response.json();
-    answers.set(text, action);
+    const action = await askServerOrBrowser(text, request.signal);
     showSuggestion(text, action);
   } catch (error) {
     // Without an answer, the bar keeps Quote alone
@@ -252,6 +244,78 @@ async function askModel(text) {
       console.error(error);
     }
   }
+}
+
+async function askServerOrBrowser(text, signal) {
+  // The user is offline, but the browser can still answer
+  if (!navigator.onLine && await hasLocalModel()) {
+    return askBrowser(text, signal);
+  }
+  return askServer(text, signal);
+}
+
+// The browser has the API, and it already downloaded the model
+async function hasLocalModel() {
+  return 'DecisionModel' in window &&
+    await DecisionModel.availability(LOCAL_QUESTION) === 'available';
+}
+
+// Runs suggestAction() in our server and returns the key, or null
+async function askServer(text, signal) {
+  const response = await fetch(ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text }),
+    signal,
+  });
+  if (!response.ok) {
+    throw new Error(`The server answered ${response.status}`);
+  }
+
+  const { action } = await response.json();
+  // Only these are remembered, so the server gets asked once we're back online
+  answers.set(text, action);
+  return action;
+}
+
+// The question we ask Gemini, in the format of Chrome's Decisions API
+const LOCAL_QUESTION = {
+  questions: [{
+    id: 'action',
+    type: 'choice',
+    prompt: QUESTION.instructions,
+    options: Object.entries(QUESTION.criteria).map(
+      ([label, description]) => ({ label, description }),
+    ),
+  }],
+};
+
+// The threshold for this model, from its own tests
+const LOCAL_THRESHOLD = 0.5;
+
+let localModel;
+
+// Chrome downloads the model once, and only after the user does something
+async function downloadLocalModel() {
+  if ('DecisionModel' in window) {
+    localModel ??= await DecisionModel.create(LOCAL_QUESTION);
+  }
+}
+
+async function askBrowser(text, signal) {
+  localModel ??= await DecisionModel.create(LOCAL_QUESTION);
+
+  const { action } = await localModel.decide(
+    JSON.stringify({ selected_text: text }),
+    { signal },
+  );
+  if (action.label === 'none') {
+    return null;
+  }
+
+  // The probability of the option it picked
+  const probability = action.probabilities[action.label];
+  return probability >= LOCAL_THRESHOLD ? action.label : null;
 }
 
 function showSuggestion(text, action) {
@@ -369,6 +433,9 @@ elements.quote.addEventListener('click', () => {
 });
 
 elements.suggested.addEventListener('click', () => {
+  // They use these actions, so have them ready for when they're offline
+  downloadLocalModel().catch(console.warn);
+
   const item = { action: state.suggestion, text: state.selection.text };
   closeBar({
     created: [...state.created, item],

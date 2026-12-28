@@ -6,6 +6,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { GoogleGenAI } from '@google/genai';
+import { QUESTION } from '../page/question.js';
 
 // The key lives in the .env file. It can also come from the environment
 try {
@@ -32,22 +33,6 @@ const THRESHOLD = 0.5;
 // A long selection rarely needs one action anyway
 const MAX_LENGTH = 500;
 
-// The model reads each option's key and its description
-// It never sees the question's own key, which is "action" below
-const QUESTION = {
-  type: 'choice',
-  instructions:
-    'A person selected `selected_text` in a comment of a task tracker. ' +
-    'Which one action should the app suggest for it?',
-  criteria: {
-    create_task:
-      'Work that someone has to do: a bug to fix, a request, or an assignment.',
-    save_in_calendar: 'A meeting, a call, or an event with a day or a time.',
-    set_reminder: 'Something to remember or check again later.',
-    none: 'No action fits: thanks, small talk, news, or more than one request.',
-  },
-};
-
 /**
  * Asks the model which action fits a selection
  *
@@ -59,6 +44,7 @@ async function suggestAction(text) {
     model: MODEL,
     // The question's instructions mention selected_text, so we send the text in that field
     input: JSON.stringify({ selected_text: text }),
+    // The model never sees the key of the question, which is "action"
     questions: { action: QUESTION },
   });
 
@@ -105,6 +91,7 @@ const PAGE_FILES = {
   '/': { name: 'index.html', type: 'text/html; charset=utf-8' },
   '/styles.css': { name: 'styles.css', type: 'text/css; charset=utf-8' },
   '/app.js': { name: 'app.js', type: 'text/javascript; charset=utf-8' },
+  '/question.js': { name: 'question.js', type: 'text/javascript; charset=utf-8' },
 };
 
 async function sendPageFile(response, file) {
